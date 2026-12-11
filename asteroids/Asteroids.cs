@@ -55,7 +55,7 @@ public sealed class Asteroids : GameLogic
 		GraphicsEnvironment.GetAPI().EnableCapability(EnableCap.Blend);
 		GraphicsEnvironment.GetAPI().BlendFunc();
 
-		var basePath = Path.Combine(AppContext.BaseDirectory, "../../../resources");
+		var basePath = Path.Combine(AppContext.BaseDirectory, "resources");
 
 		using (var log = new ScopedLog("init audio engine"))
 		{
