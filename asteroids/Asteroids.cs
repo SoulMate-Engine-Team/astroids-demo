@@ -49,18 +49,6 @@ public sealed class Asteroids : GameLogic
 	private Vector2 shipVelocity;
 	private int points = 0;
 
-	public static Vector2 RotateAround(Vector2 vec, float angleRad, Vector2 center)
-	{
-		float c = MathF.Cos(angleRad);
-		float s = MathF.Sin(angleRad);
-
-		Vector2 d = vec - center;
-		
-		return new Vector2(
-			d.X * c - d.Y * s + center.X,
-			d.X * s + d.Y * c + center.Y);
-	}
-
 	public override void Start()
 	{
 		WindowManager.GameWindow!.Center();
@@ -129,7 +117,7 @@ public sealed class Asteroids : GameLogic
 
 		bool thrusting = inputModule.IsKeyPressed(Key.W) || inputModule.IsKeyPressed(Key.Up);
 		bool braking = inputModule.IsKeyPressed(Key.S) || inputModule.IsKeyPressed(Key.Down);
-		Vector2 forward = RotateAround(-Vector2.UnitY, ship.Rotation, Vector2.Zero);
+		Vector2 forward = Vector2.OnUnitCircle(ship.Rotation - float.DegreesToRadians(90));
 
 		if (thrusting)
 		{
@@ -162,7 +150,7 @@ public sealed class Asteroids : GameLogic
 			bulletCooldown = bulletCooldownMax;
 			Sprite bullet = new(bulletSprite)
 			{
-				Position = ship.Position + RotateAround(ship.Size.Length * -Vector2.UnitY / 2, ship.Rotation, Vector2.Zero),
+				Position = ship.Position + Vector2.OnUnitCircle(ship.Rotation - float.DegreesToRadians(90)) * ship.Size.Length / 2,
 				Rotation = ship.Rotation
 			};
 			bullet.Size *= 3;
@@ -177,12 +165,12 @@ public sealed class Asteroids : GameLogic
 			var radius = RandomRadiusInAnnulus(ship.Size.Length * 2F, ship.Size.Length * 2.5F);
 			var angle = rnd.NextSingle() * MathF.Tau;
 
-			var offset = radius * RotateAround(Vector2.UnitY, angle, Vector2.Zero);
+			var offset = radius * Vector2.OnUnitCircle(angle - float.DegreesToRadians(90));
 			var frame = rnd.Next(1, 3);
 			Sprite asteroid = asteroidAtlas[frame, 0];
 			asteroid.Position = ship.Position + offset;
 			const float spread = MathF.PI / 3;
-			asteroid.Rotation = angle + MathF.PI + (rnd.NextSingle() * 2 - 1) * spread;
+			asteroid.Rotation = angle + MathF.PI / 2 + (rnd.NextSingle() * 2 - 1) * spread;
 			
 			asteroids.Add(new(asteroid, frame));
 			RendererModule.Drawables.Add(asteroid);
@@ -208,7 +196,7 @@ public sealed class Asteroids : GameLogic
 		List<Sprite> bulletRemove = [];
 		foreach (var bullet in bullets)
 		{
-			bullet.Position += bulletSpeed * dt * RotateAround(-Vector2.UnitY, bullet.Rotation, Vector2.Zero);
+			bullet.Position += bulletSpeed * dt * Vector2.OnUnitCircle(bullet.Rotation - float.DegreesToRadians(90));
 			Asteroid? colliding = null;
 			foreach (var asteroid in asteroids)
 			{
@@ -234,9 +222,9 @@ public sealed class Asteroids : GameLogic
 			asteroids.Remove(colliding);
 
 			var angle1 = colliding.Sprite.Rotation + MathF.PI / 8;
-			var pos1 = colliding.Sprite.Position + RotateAround(Vector2.UnitY, angle1, Vector2.Zero);
+			var pos1 = colliding.Sprite.Position + Vector2.OnUnitCircle(angle1 - float.DegreesToRadians(90));
 			var angle2 = colliding.Sprite.Rotation - MathF.PI / 8;
-			var pos2 = colliding.Sprite.Position + RotateAround(Vector2.UnitY, angle2, Vector2.Zero);
+			var pos2 = colliding.Sprite.Position + Vector2.OnUnitCircle(angle2 - float.DegreesToRadians(90));
 
 			var frame = colliding.Frame + 1;
 			Sprite asteroid1 = asteroidAtlas[frame, 0];
@@ -271,7 +259,7 @@ public sealed class Asteroids : GameLogic
 			asteroid.Sprite.Position += 
 				asteroidSpeed * dt * 
 				MathF.Sqrt(asteroid.Frame + 1) * 
-				RotateAround(-Vector2.UnitY, asteroid.Sprite.Rotation, Vector2.Zero);
+				Vector2.OnUnitCircle(asteroid.Sprite.Rotation - float.DegreesToRadians(90));
 			WrapSpritePosition(asteroid.Sprite);
 			gameOver |= SpriteIntersecting(ship, asteroid.Sprite);
 		}
