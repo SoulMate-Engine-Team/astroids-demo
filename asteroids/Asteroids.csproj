@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\soulmate-engine-main\soulmate-engine-main.csproj" />
+	<None Update="resources\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
